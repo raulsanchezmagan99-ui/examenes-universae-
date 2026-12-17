@@ -1,15 +1,20 @@
 # Exámenes Universae
 
-Tests interactivos de las tres pruebas semestrales del Grado Superior en
-Administración y Finanzas (Universae), para estudiar de cara a los exámenes
-presenciales.
+Tests interactivos del Grado Superior en Administración y Finanzas
+(Universae), para estudiar de cara a los exámenes presenciales. Por cada
+asignatura hay dos tests: la prueba semestral y un test de preguntas
+inventadas desde el temario completo, con la unidad y el tema en cada
+enunciado.
 
 ## Qué contiene
 
-- `index.html` — página de inicio con enlaces a las tres asignaturas.
-- `comunicacion.html` — Comunicación y atención al cliente (40 preguntas).
-- `gestion.html` — Gestión de la documentación jurídica y empresarial (40 preguntas).
-- `ofimatica.html` — Ofimática y proceso de la información (40 preguntas).
+- `index.html` — página de inicio con enlaces a los seis tests.
+- `comunicacion.html` — Comunicación y atención al cliente, prueba semestral (40 preguntas).
+- `comunicacion-temario.html` — Comunicación y atención al cliente, temario completo (40 preguntas).
+- `gestion.html` — Gestión de la documentación jurídica y empresarial, prueba semestral (40 preguntas).
+- `gestion-temario.html` — Gestión de la documentación jurídica y empresarial, temario completo (40 preguntas).
+- `ofimatica.html` — Ofimática y proceso de la información, prueba semestral (40 preguntas).
+- `ofimatica-temario.html` — Ofimática y proceso de la información, temario completo (40 preguntas).
 
 Cada test corrige al instante: al tocar una opción se marca en verde la
 correcta (y en rojo la elegida si fallaste) y la nota se actualiza al momento.

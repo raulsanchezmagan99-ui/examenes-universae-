@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ofimática y proceso de la información — Temario completo - Test</title>
+  <style>
+    :root {
+      --bg: #0f1115; --card: #171a21; --card-hover: #1e222b; --border: #2a2f3a;
+      --text: #eef1f6; --muted: #9aa3b2; --accent: #3b82f6;
+      --ok-bg: rgba(34, 197, 94, 0.14); --ok-border: #22c55e;
+      --bad-bg: rgba(239, 68, 68, 0.14); --bad-border: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 14px 12px 96px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--text); }
+    .container { max-width: 780px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; line-height: 1.25; margin: 4px 0 14px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .row { display: flex; flex-direction: column; gap: 10px; }
+    label.select-label { font-size: 0.95rem; color: var(--muted); }
+    select { width: 100%; min-height: 44px; padding: 10px 12px; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+    .stats { font-size: 0.95rem; color: var(--muted); margin-top: 10px; }
+    .stats strong { color: var(--text); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    button { min-height: 46px; padding: 10px 14px; font-size: 15px; font-weight: 600; border-radius: 10px; border: 1px solid var(--border); background: var(--card-hover); color: var(--text); cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pregunta { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .enunciado { font-weight: 600; margin-bottom: 12px; font-size: 1rem; }
+    .opcion { display: flex; align-items: flex-start; gap: 10px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; min-height: 46px; }
+    .opcion:last-child { margin-bottom: 0; }
+    .opcion input[type="radio"] { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 18px; }
+    .opcion.correcta { background: var(--ok-bg); border-color: var(--ok-border); }
+    .opcion.incorrecta { background: var(--bad-bg); border-color: var(--bad-border); }
+    .barra-inferior { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(23, 26, 33, 0.96); backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 20; }
+    .barra-inferior .nota-rapida { font-size: 0.95rem; font-weight: 600; }
+    .barra-inferior button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+    a.tarjeta { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; color: var(--text); text-decoration: none; font-weight: 600; }
+    a.tarjeta:hover { background: var(--card-hover); }
+    a.tarjeta small { display: block; color: var(--muted); font-weight: 400; margin-top: 4px; }
+    .volver { display: inline-block; color: var(--accent); text-decoration: none; margin-bottom: 12px; font-size: 0.95rem; }
+    @media (min-width: 640px) {
+      body { padding: 20px 18px 40px; }
+      .row { flex-direction: row; align-items: center; }
+      select { width: auto; min-width: 320px; }
+      .actions { display: flex; justify-content: flex-start; }
+      .barra-inferior { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="volver" href="index.html">&larr; Volver a las asignaturas</a>
+    <h1>Ofimática y proceso de la información — Temario completo</h1>
+    <div class="panel">
+      <div class="row">
+        <label class="select-label" for="escala">Puntuación:</label>
+        <select id="escala" onchange="actualizarVistaPrevia()">
+          <option value="universae">+0,25 acierto / -0,08 fallo (sobre 10)</option>
+          <option value="escala40_033">+1,00 acierto / -0,33 fallo (sobre 40)</option>
+          <option value="escala40_0">+1,00 acierto / 0 fallo (sobre 40)</option>
+        </select>
+      </div>
+      <div class="stats" id="resumen">
+        Respondidas: <strong>0</strong> | Aciertos: <strong>0</strong> | Fallos: <strong>0</strong> | Puntos: <strong>0.00 / 10</strong>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" onclick="calcularNota()">Calcular nota final</button>
+        <button type="button" onclick="repetirTest()">Repetir test</button>
+      </div>
+    </div>
+    <div id="contenedor-preguntas"></div>
+  </div>
+  <div class="barra-inferior">
+    <span class="nota-rapida" id="nota-fija">Puntos: 0.00 / 10</span>
+    <button type="button" class="primary" onclick="calcularNota()">Calcular nota</button>
+  </div>
+  <script>
+    const preguntas = [
+      {
+            "texto": "Pregunta 1 (Unidad 1, equipos y redes): La memoria RAM se diferencia del disco en que:",
+            "opciones": [
+                  "A. La RAM es permanente y el disco volátil",
+                  "B. La RAM es volátil y el disco conserva los datos sin corriente",
+                  "C. Ambos pierden los datos al apagar",
+                  "D. El disco es más rápido que la RAM"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 2 (Unidad 1, equipos y redes): Una red LAN es una red:",
+            "opciones": [
+                  "A. De área local, que comparte recursos en un espacio pequeño",
+                  "B. De área metropolitana",
+                  "C. Mundial, como internet",
+                  "D. De área personal, de pocos metros"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 3 (Unidad 1, equipos y redes): La fuente de alimentación del ordenador:",
+            "opciones": [
+                  "A. Procesa las instrucciones",
+                  "B. Conecta el equipo a la red",
+                  "C. Convierte la corriente alterna en continua",
+                  "D. Almacena los programas"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 4 (Unidad 2, instalación de aplicaciones): Una instalación personalizada permite:",
+            "opciones": [
+                  "A. No instalar nada",
+                  "B. Instalar todos los archivos",
+                  "C. Instalar solo los componentes mínimos",
+                  "D. Elegir qué herramientas se instalan"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 5 (Unidad 2, instalación de aplicaciones): Una aplicación multientorno es la que:",
+            "opciones": [
+                  "A. Funciona en dos o más sistemas operativos",
+                  "B. Admite varios usuarios a la vez",
+                  "C. Ocupa varios discos",
+                  "D. Se instala sin permisos"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 6 (Unidad 3, mecanografía): Las teclas guía del teclado son:",
+            "opciones": [
+                  "A. La A y la Ñ",
+                  "B. El 1 y el 0",
+                  "C. Shift y Alt",
+                  "D. La F y la J"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 7 (Unidad 3, mecanografía): La tecla Retroceso borra el carácter situado a su:",
+            "opciones": [
+                  "A. Arriba",
+                  "B. Abajo",
+                  "C. Derecha",
+                  "D. Izquierda"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 8 (Unidad 4, gestión de archivos): Una copia de seguridad incremental copia:",
+            "opciones": [
+                  "A. Solo los ficheros nuevos del sistema",
+                  "B. Todos los ficheros siempre",
+                  "C. Lo cambiado desde la última copia completa",
+                  "D. Lo cambiado desde la última copia, sea del tipo que sea"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 9 (Unidad 4, búsqueda de información): En un buscador, el comodín asterisco sirve para sustituir:",
+            "opciones": [
+                  "A. Un solo carácter",
+                  "B. Varios caracteres",
+                  "C. Solo números",
+                  "D. Espacios en blanco"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 10 (Unidad 4, internet): La web 3.0 se asocia a:",
+            "opciones": [
+                  "A. Web semántica e inteligencia artificial",
+                  "B. Solo redes sociales",
+                  "C. Correo electrónico",
+                  "D. Páginas estáticas de solo lectura"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 11 (Unidad 5, procesador de textos): En Word, el atajo Ctrl+G sirve para:",
+            "opciones": [
+                  "A. Imprimir",
+                  "B. Buscar texto",
+                  "C. Abrir un documento",
+                  "D. Guardar el documento"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 12 (Unidad 5, procesador de textos): La sangría francesa es la que:",
+            "opciones": [
+                  "A. Justifica el texto",
+                  "B. Desplaza solo la primera línea",
+                  "C. Desplaza todas las líneas menos la primera",
+                  "D. Centra el párrafo"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 13 (Unidad 5, procesador de textos): El encabezado y el pie de página se diferencian de la nota al pie en que:",
+            "opciones": [
+                  "A. El encabezado y el pie se repiten en las páginas y la nota aclara un punto concreto",
+                  "B. La nota al pie se repite en todas las páginas",
+                  "C. El encabezado solo va en la primera página siempre",
+                  "D. Son lo mismo"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 14 (Unidad 6, procesador de textos): La plantilla por defecto de Word se llama:",
+            "opciones": [
+                  "A. Plantilla.docx",
+                  "B. Word.dotx",
+                  "C. Inicio.dotm",
+                  "D. Normal.dotm"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 15 (Unidad 6, procesador de textos): Combinar correspondencia necesita:",
+            "opciones": [
+                  "A. Una tabla de contenido",
+                  "B. Un índice alfabético",
+                  "C. Solo el documento principal",
+                  "D. El documento principal y un origen de datos"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 16 (Unidad 7, procesador de textos): La tabla de contenido de Word se genera a partir de:",
+            "opciones": [
+                  "A. Las tabulaciones",
+                  "B. Las notas al pie",
+                  "C. Los estilos de título aplicados",
+                  "D. Los encabezados de página"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 17 (Unidad 7, procesador de textos): Proteger un documento cifrándolo con contraseña sirve para:",
+            "opciones": [
+                  "A. Que nadie pueda abrirlo sin la contraseña",
+                  "B. Que se imprima más rápido",
+                  "C. Corregir la ortografía",
+                  "D. Reducir su tamaño"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 18 (Unidad 8, procesador de textos): Las tabulaciones pueden ser:",
+            "opciones": [
+                  "A. Solo izquierda y derecha",
+                  "B. De párrafo y de carácter",
+                  "C. Automáticas siempre",
+                  "D. Izquierda, centrada, derecha, decimal y de barra"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 19 (Unidad 8, procesador de textos): «Guardar como» se diferencia de «Guardar» en que:",
+            "opciones": [
+                  "A. Son idénticos",
+                  "B. Guardar como borra el original",
+                  "C. Guardar como crea una copia con otro nombre o ubicación",
+                  "D. Guardar crea una copia nueva"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 20 (Unidad 9, hoja de cálculo): Un archivo de Excel con macros tiene la extensión:",
+            "opciones": [
+                  "A. xlsb",
+                  "B. xlsx",
+                  "C. xlsm",
+                  "D. xltx"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 21 (Unidad 9, hoja de cálculo): En Excel, el texto se alinea por defecto a la:",
+            "opciones": [
+                  "A. Derecha",
+                  "B. Izquierda",
+                  "C. Centro",
+                  "D. Justificado"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 22 (Unidad 9, hoja de cálculo): Para convertir un número en texto en una celda se escribe delante:",
+            "opciones": [
+                  "A. Un apóstrofo",
+                  "B. Un asterisco",
+                  "C. Un signo de dólar",
+                  "D. Un signo igual"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 23 (Unidad 10, hoja de cálculo): Una referencia absoluta en Excel se escribe:",
+            "opciones": [
+                  "A. Con almohadillas",
+                  "B. Entre comillas",
+                  "C. Sin ningún símbolo",
+                  "D. Con dólares, por ejemplo $A$1"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 24 (Unidad 10, hoja de cálculo): La tecla que alterna entre referencias relativas, absolutas y mixtas es:",
+            "opciones": [
+                  "A. F12",
+                  "B. F2",
+                  "C. F4",
+                  "D. F11"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 25 (Unidad 10, hoja de cálculo): La función CONTARA cuenta:",
+            "opciones": [
+                  "A. Solo las celdas con números",
+                  "B. Las celdas no vacías",
+                  "C. Las celdas vacías",
+                  "D. Solo las celdas con texto"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 26 (Unidad 11, hoja de cálculo): Si una celda muestra almohadillas (######) suele ser porque:",
+            "opciones": [
+                  "A. La columna es demasiado estrecha para mostrar el número",
+                  "B. El formato está en otro idioma",
+                  "C. La versión es incompatible",
+                  "D. La fórmula tiene un error cíclico"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 27 (Unidad 11, hoja de cálculo): Inmovilizar la fila superior sirve para:",
+            "opciones": [
+                  "A. Ocultar las filas intermedias",
+                  "B. Proteger la hoja",
+                  "C. Imprimir los títulos en cada página",
+                  "D. Mantener visible la cabecera al bajar por la hoja"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 28 (Unidad 12, hoja de cálculo): En BUSCARV, el argumento de ordenado 0 o FALSO significa:",
+            "opciones": [
+                  "A. Devolver el último valor",
+                  "B. Coincidencia aproximada",
+                  "C. Coincidencia exacta",
+                  "D. Buscar en horizontal"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 29 (Unidad 12, hoja de cálculo): Una tabla dinámica debe actualizarse cuando:",
+            "opciones": [
+                  "A. Se cierra el archivo",
+                  "B. Cambian los datos de origen",
+                  "C. Se imprime",
+                  "D. Se cambia el nombre de la hoja"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 30 (Unidad 13, bases de datos): En Access, una tabla se compone de:",
+            "opciones": [
+                  "A. Campos en filas y registros en columnas",
+                  "B. Solo consultas",
+                  "C. Formularios e informes",
+                  "D. Registros en filas y campos en columnas"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 31 (Unidad 13, bases de datos): La clave principal de una tabla debe ser:",
+            "opciones": [
+                  "A. Siempre numérica",
+                  "B. Igual en todas las tablas",
+                  "C. Repetible y opcional",
+                  "D. Única y no vacía"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 32 (Unidad 13, bases de datos): Una relación varios a varios entre dos tablas se resuelve con:",
+            "opciones": [
+                  "A. Una consulta de totales",
+                  "B. Una clave externa en cada tabla",
+                  "C. Una tabla intermedia",
+                  "D. Un índice único"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 33 (Unidad 14, imágenes y vídeo): El formato PNG se diferencia del JPG en que:",
+            "opciones": [
+                  "A. PNG tiene pérdida y JPG no",
+                  "B. PNG no tiene pérdida y admite transparencia",
+                  "C. JPG admite transparencia",
+                  "D. PNG solo sirve para vídeo"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 34 (Unidad 14, imágenes y vídeo): El modelo de color RGB se usa para pantalla y el CMYK para:",
+            "opciones": [
+                  "A. Impresión",
+                  "B. Audio",
+                  "C. Bases de datos",
+                  "D. Vídeo"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 35 (Unidad 15, presentaciones multimedia): En PowerPoint, una transición es el efecto que ocurre:",
+            "opciones": [
+                  "A. Al imprimir",
+                  "B. Al guardar el archivo",
+                  "C. Dentro de una diapositiva",
+                  "D. Al pasar de una diapositiva a otra"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 36 (Unidad 15, presentaciones multimedia): Un archivo que se abre directamente en modo presentación tiene la extensión:",
+            "opciones": [
+                  "A. pptm",
+                  "B. pptx",
+                  "C. ppsx",
+                  "D. potx"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 37 (Unidad 16, correo y agenda): El protocolo IMAP se diferencia de POP3 en que:",
+            "opciones": [
+                  "A. IMAP descarga y borra del servidor",
+                  "B. IMAP sincroniza y conserva los mensajes en el servidor",
+                  "C. POP3 sincroniza el calendario",
+                  "D. Son el mismo protocolo"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 38 (Unidad 16, correo y agenda): El protocolo que envía el correo saliente es:",
+            "opciones": [
+                  "A. IMAP",
+                  "B. SMTP",
+                  "C. HTTP",
+                  "D. POP3"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 39 (Unidad 17, herramientas de presentación): Para iniciar la presentación desde la diapositiva actual se pulsa:",
+            "opciones": [
+                  "A. Esc",
+                  "B. Ctrl+P",
+                  "C. F5",
+                  "D. Mayús+F5"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 40 (Unidad 17, herramientas de presentación): El patrón de diapositivas sirve para:",
+            "opciones": [
+                  "A. Añadir notas del orador",
+                  "B. Aplicar el diseño a todas las diapositivas",
+                  "C. Crear una sola diapositiva",
+                  "D. Exportar a PDF"
+            ],
+            "correcta": 1
+      }
+];
+
+    function renderizarPreguntas() {
+      const contenedor = document.getElementById("contenedor-preguntas");
+      contenedor.innerHTML = "";
+      preguntas.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = "pregunta";
+        div.dataset.index = idx;
+        let html = `<div class="enunciado">${p.texto}</div>`;
+        p.opciones.forEach((op, opIdx) => {
+          const idRadio = `p${idx}_op${opIdx}`;
+          html += `
+            <label class="opcion" id="lbl_${idx}_${opIdx}" for="${idRadio}">
+              <input type="radio" id="${idRadio}" name="pregunta_${idx}" value="${opIdx}" onchange="corregirPregunta(${idx})" />
+              <span>${op}</span>
+            </label>
+          `;
+        });
+        div.innerHTML = html;
+        contenedor.appendChild(div);
+      });
+    }
+    function corregirPregunta(idx) {
+      const p = preguntas[idx];
+      p.opciones.forEach((_, opIdx) => {
+        const lbl = document.getElementById(`lbl_${idx}_${opIdx}`);
+        if (lbl) lbl.classList.remove("correcta", "incorrecta");
+      });
+      const marcada = document.querySelector(`input[name="pregunta_${idx}"]:checked`);
+      if (marcada) {
+        const elegida = parseInt(marcada.value, 10);
+        const lblCorrecta = document.getElementById(`lbl_${idx}_${p.correcta}`);
+        if (lblCorrecta) lblCorrecta.classList.add("correcta");
+        if (elegida !== p.correcta) {
+          const lblElegida = document.getElementById(`lbl_${idx}_${elegida}`);
+          if (lblElegida) lblElegida.classList.add("incorrecta");
+        }
+      }
+      actualizarVistaPrevia();
+    }
+    function obtenerConteos() {
+      let respondidas = 0; let aciertos = 0; let fallos = 0;
+      preguntas.forEach((p, idx) => {
+        const marcada = document.querySelector(`input[name="pregunta_${idx}"]:checked`);
+        if (!marcada) return;
+        respondidas++;
+        const elegida = parseInt(marcada.value, 10);
+        if (elegida === p.correcta) { aciertos++; } else { fallos++; }
+      });
+      return { respondidas, aciertos, fallos };
+    }
+    function calcularPuntos({ aciertos, fallos }) {
+      const modo = document.getElementById("escala").value;
+      if (modo === "universae") { return Math.max(0, aciertos * 0.25 - fallos * 0.08); }
+      if (modo === "escala40_033") { return Math.max(0, aciertos * 1 - fallos * 0.33); }
+      return Math.max(0, aciertos * 1);
+    }
+    function actualizarVistaPrevia() {
+      const conteos = obtenerConteos();
+      const puntos = calcularPuntos(conteos).toFixed(2);
+      const modo = document.getElementById("escala").value;
+      const sufijo = modo === "universae" ? " / 10" : "";
+      document.getElementById("resumen").innerHTML =
+        `Respondidas: <strong>${conteos.respondidas}</strong> | ` +
+        `Aciertos: <strong>${conteos.aciertos}</strong> | ` +
+        `Fallos: <strong>${conteos.fallos}</strong> | ` +
+        `Puntos: <strong>${puntos}${sufijo}</strong>`;
+      document.getElementById("nota-fija").textContent = `Puntos: ${puntos}${sufijo}`;
+    }
+    function calcularNota() {
+      preguntas.forEach((_, idx) => corregirPregunta(idx));
+      document.getElementById("resumen").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function repetirTest() {
+      document.querySelectorAll('input[type="radio"]').forEach((r) => { r.checked = false; });
+      document.querySelectorAll(".opcion").forEach((el) => { el.classList.remove("correcta", "incorrecta"); });
+      actualizarVistaPrevia();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    renderizarPreguntas();
+    actualizarVistaPrevia();
+  </script>
+</body>
+</html>

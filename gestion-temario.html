@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de la documentación jurídica y empresarial — Temario completo - Test</title>
+  <style>
+    :root {
+      --bg: #0f1115; --card: #171a21; --card-hover: #1e222b; --border: #2a2f3a;
+      --text: #eef1f6; --muted: #9aa3b2; --accent: #3b82f6;
+      --ok-bg: rgba(34, 197, 94, 0.14); --ok-border: #22c55e;
+      --bad-bg: rgba(239, 68, 68, 0.14); --bad-border: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 14px 12px 96px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--text); }
+    .container { max-width: 780px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; line-height: 1.25; margin: 4px 0 14px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .row { display: flex; flex-direction: column; gap: 10px; }
+    label.select-label { font-size: 0.95rem; color: var(--muted); }
+    select { width: 100%; min-height: 44px; padding: 10px 12px; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+    .stats { font-size: 0.95rem; color: var(--muted); margin-top: 10px; }
+    .stats strong { color: var(--text); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    button { min-height: 46px; padding: 10px 14px; font-size: 15px; font-weight: 600; border-radius: 10px; border: 1px solid var(--border); background: var(--card-hover); color: var(--text); cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pregunta { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .enunciado { font-weight: 600; margin-bottom: 12px; font-size: 1rem; }
+    .opcion { display: flex; align-items: flex-start; gap: 10px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; min-height: 46px; }
+    .opcion:last-child { margin-bottom: 0; }
+    .opcion input[type="radio"] { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 18px; }
+    .opcion.correcta { background: var(--ok-bg); border-color: var(--ok-border); }
+    .opcion.incorrecta { background: var(--bad-bg); border-color: var(--bad-border); }
+    .barra-inferior { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(23, 26, 33, 0.96); backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 20; }
+    .barra-inferior .nota-rapida { font-size: 0.95rem; font-weight: 600; }
+    .barra-inferior button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+    a.tarjeta { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; color: var(--text); text-decoration: none; font-weight: 600; }
+    a.tarjeta:hover { background: var(--card-hover); }
+    a.tarjeta small { display: block; color: var(--muted); font-weight: 400; margin-top: 4px; }
+    .volver { display: inline-block; color: var(--accent); text-decoration: none; margin-bottom: 12px; font-size: 0.95rem; }
+    @media (min-width: 640px) {
+      body { padding: 20px 18px 40px; }
+      .row { flex-direction: row; align-items: center; }
+      select { width: auto; min-width: 320px; }
+      .actions { display: flex; justify-content: flex-start; }
+      .barra-inferior { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="volver" href="index.html">&larr; Volver a las asignaturas</a>
+    <h1>Gestión de la documentación jurídica y empresarial — Temario completo</h1>
+    <div class="panel">
+      <div class="row">
+        <label class="select-label" for="escala">Puntuación:</label>
+        <select id="escala" onchange="actualizarVistaPrevia()">
+          <option value="universae">+0,25 acierto / -0,08 fallo (sobre 10)</option>
+          <option value="escala40_033">+1,00 acierto / -0,33 fallo (sobre 40)</option>
+          <option value="escala40_0">+1,00 acierto / 0 fallo (sobre 40)</option>
+        </select>
+      </div>
+      <div class="stats" id="resumen">
+        Respondidas: <strong>0</strong> | Aciertos: <strong>0</strong> | Fallos: <strong>0</strong> | Puntos: <strong>0.00 / 10</strong>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" onclick="calcularNota()">Calcular nota final</button>
+        <button type="button" onclick="repetirTest()">Repetir test</button>
+      </div>
+    </div>
+    <div id="contenedor-preguntas"></div>
+  </div>
+  <div class="barra-inferior">
+    <span class="nota-rapida" id="nota-fija">Puntos: 0.00 / 10</span>
+    <button type="button" class="primary" onclick="calcularNota()">Calcular nota</button>
+  </div>
+  <script>
+    const preguntas = [
+      {
+            "texto": "Pregunta 1 (Unidad 1, fuentes del derecho): En derecho mercantil, ¿cuál es el orden de fuentes aplicable?",
+            "opciones": [
+                  "A. Ley, costumbre y principios generales del derecho",
+                  "B. Código de Comercio, usos del comercio y derecho común como supletorio",
+                  "C. Costumbre, Código de Comercio y principios generales",
+                  "D. Usos del comercio, Código de Comercio y derecho común"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 2 (Unidad 1, normas jurídicas): Si una ley no dice otra cosa, ¿cuándo entra en vigor tras publicarse en el BOE?",
+            "opciones": [
+                  "A. A los 15 días",
+                  "B. A los 20 días",
+                  "C. A los 30 días",
+                  "D. Al día siguiente"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 3 (Unidad 1, normas jurídicas): ¿Qué diferencia a una ley orgánica de una ordinaria?",
+            "opciones": [
+                  "A. La ordinaria necesita mayoría absoluta",
+                  "B. La orgánica la aprueba solo el Senado",
+                  "C. La orgánica se aprueba por mayoría simple",
+                  "D. La orgánica regula materias reservadas y exige mayoría absoluta del Congreso"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 4 (Unidad 1, organización administrativa): Transferir competencias a órganos subordinados dentro de la misma Administración es:",
+            "opciones": [
+                  "A. Avocación",
+                  "B. Descentralización",
+                  "C. Desconcentración",
+                  "D. Delegación legislativa"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 5 (Unidad 1, capacidad): La capacidad jurídica se diferencia de la capacidad de obrar en que:",
+            "opciones": [
+                  "A. La jurídica es ser titular de derechos y la de obrar, ejercerlos",
+                  "B. La jurídica permite ejercer derechos y la de obrar, ser titular",
+                  "C. Son exactamente lo mismo",
+                  "D. La de obrar se tiene desde el nacimiento siempre"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 6 (Unidad 2, tipos de sociedades): Una sociedad limitada se divide en participaciones y su capital mínimo es:",
+            "opciones": [
+                  "A. 3.000 €",
+                  "B. 1 €",
+                  "C. 30.000 €",
+                  "D. 60.000 €"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 7 (Unidad 2, tipos de sociedades): Al constituir una sociedad anónima hay que desembolsar como mínimo:",
+            "opciones": [
+                  "A. El 50 % del capital",
+                  "B. Nada hasta el primer ejercicio",
+                  "C. Todo el capital",
+                  "D. El 25 % del valor de cada acción"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 8 (Unidad 2, tipos de sociedades): En una sociedad laboral, el capital en manos de trabajadores con contrato indefinido debe ser al menos:",
+            "opciones": [
+                  "A. El 51 %",
+                  "B. El 25 %",
+                  "C. Un tercio",
+                  "D. El 50 %"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 9 (Unidad 2, tipos de entidades): La dotación que se presume suficiente para constituir una fundación es:",
+            "opciones": [
+                  "A. 1 €",
+                  "B. 3.000 €",
+                  "C. 30.000 €",
+                  "D. 60.000 €"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 10 (Unidad 2, empresario individual): Un emprendedor de responsabilidad limitada puede excluir su vivienda habitual si no supera:",
+            "opciones": [
+                  "A. 150.000 €",
+                  "B. 300.000 €",
+                  "C. 1.000.000 €",
+                  "D. 60.000 €"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 11 (Unidad 2, tamaño de empresa): Según la clasificación europea, una empresa mediana tiene:",
+            "opciones": [
+                  "A. Menos de 250 trabajadores",
+                  "B. 250 trabajadores o más",
+                  "C. Menos de 10 trabajadores",
+                  "D. Menos de 50 trabajadores"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 12 (Unidad 2, empresario individual): Un autónomo económicamente dependiente obtiene de un solo cliente al menos:",
+            "opciones": [
+                  "A. El 90 % de sus ingresos",
+                  "B. El 50 % de sus ingresos",
+                  "C. El 60 % de sus ingresos",
+                  "D. El 75 % de sus ingresos"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 13 (Unidad 3, constitución de la empresa): ¿Cuál es el primer paso para constituir una sociedad?",
+            "opciones": [
+                  "A. Inscribir la escritura en el Registro Mercantil",
+                  "B. Obtener la certificación negativa de denominación",
+                  "C. Conseguir el NIF definitivo",
+                  "D. Darse de alta en la Seguridad Social"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 14 (Unidad 3, constitución de la empresa): ¿Cuándo adquiere personalidad jurídica una sociedad mercantil?",
+            "opciones": [
+                  "A. Al abrir la cuenta bancaria",
+                  "B. Al inscribirse en el Registro Mercantil",
+                  "C. Al obtener el NIF provisional",
+                  "D. Al firmar la escritura ante notario"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 15 (Unidad 3, trámites de constitución): El modelo 036 sirve para:",
+            "opciones": [
+                  "A. Darse de baja en la Seguridad Social",
+                  "B. Presentar las cuentas anuales",
+                  "C. La declaración censal completa, alta en IVA e IAE",
+                  "D. Solo para autónomos, es el modelo abreviado"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 16 (Unidad 3, constitución de la empresa): En la certificación negativa de denominación se pueden proponer hasta:",
+            "opciones": [
+                  "A. 10 nombres",
+                  "B. 2 nombres",
+                  "C. 3 nombres",
+                  "D. 5 nombres"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 17 (Unidad 4, cuentas anuales): La secuencia correcta de las cuentas anuales es:",
+            "opciones": [
+                  "A. Formular 6 meses, aprobar 3, depositar 1",
+                  "B. Formular 3 meses, aprobar 6, depositar en el mes siguiente",
+                  "C. Formular 1 mes, aprobar 3, depositar 6",
+                  "D. Formular 3 meses, aprobar 1, depositar 6"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 18 (Unidad 4, junta general): Salvo que los estatutos digan otra cosa, la junta se convoca con:",
+            "opciones": [
+                  "A. Ambas con 15 días",
+                  "B. Ambas con 1 mes",
+                  "C. SL 15 días y SA 1 mes",
+                  "D. SL 1 mes y SA 15 días"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 19 (Unidad 4, libros obligatorios): Los libros contables obligatorios deben conservarse desde el último asiento:",
+            "opciones": [
+                  "A. 6 años",
+                  "B. 10 años",
+                  "C. 4 años",
+                  "D. 5 años"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 20 (Unidad 4, libros obligatorios): ¿En qué plazo deben legalizarse los libros obligatorios tras el cierre del ejercicio?",
+            "opciones": [
+                  "A. En los 12 meses siguientes",
+                  "B. En el mes siguiente",
+                  "C. En los 4 meses siguientes",
+                  "D. En los 6 meses siguientes"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 21 (Unidad 4, aplicación del resultado): La reserva legal se dota con:",
+            "opciones": [
+                  "A. El 20 % del beneficio hasta el 10 % del capital",
+                  "B. El 5 % del beneficio sin límite",
+                  "C. El 10 % del beneficio hasta el 20 % del capital",
+                  "D. El 10 % del capital cada año"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 22 (Unidad 4, auditoría): En una sociedad no obligada a auditarse, pueden pedir auditoría los socios con al menos:",
+            "opciones": [
+                  "A. El 10 % del capital",
+                  "B. El 25 % del capital",
+                  "C. Más del 50 % del capital",
+                  "D. El 5 % del capital"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 23 (Unidad 4, registros oficiales): Una marca registrada y una patente duran:",
+            "opciones": [
+                  "A. Marca 10 años renovables y patente 20 años",
+                  "B. Ambas 20 años",
+                  "C. Marca 20 años y patente 10",
+                  "D. Ambas 10 años"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 24 (Unidad 5, contratos): Un intermediario independiente que promueve de forma continuada operaciones para otra empresa es un contrato de:",
+            "opciones": [
+                  "A. Distribución exclusiva",
+                  "B. Mediación",
+                  "C. Comisión",
+                  "D. Agencia"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 25 (Unidad 5, contratos): La diferencia entre leasing y renting es que:",
+            "opciones": [
+                  "A. El renting incluye opción de compra y el leasing no",
+                  "B. El leasing incluye opción de compra y el renting es un servicio integral de alquiler",
+                  "C. Son el mismo contrato con distinto nombre",
+                  "D. El leasing es solo para inmuebles"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 26 (Unidad 5, contratos): El plazo de desistimiento del consumidor en contratos a distancia es:",
+            "opciones": [
+                  "A. 14 días naturales",
+                  "B. 30 días naturales",
+                  "C. 60 días naturales",
+                  "D. 7 días naturales"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 27 (Unidad 5, contratos): En operaciones comerciales, el plazo máximo de pago pactado entre empresas es:",
+            "opciones": [
+                  "A. 60 días",
+                  "B. 90 días",
+                  "C. 30 días",
+                  "D. 45 días"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 28 (Unidad 6, Unión Europea): Un reglamento de la UE frente a una directiva:",
+            "opciones": [
+                  "A. Ninguno de los dos es obligatorio",
+                  "B. Ambos necesitan transposición nacional",
+                  "C. El reglamento es directamente aplicable y la directiva obliga en el resultado y se transpone",
+                  "D. La directiva es directamente aplicable y el reglamento se transpone"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 29 (Unidad 6, Administraciones Públicas): La representación del Estado corresponde a:",
+            "opciones": [
+                  "A. El subdelegado en la comunidad autónoma y el delegado en la provincia",
+                  "B. El delegado del Gobierno en la comunidad autónoma y el subdelegado en la provincia",
+                  "C. El presidente autonómico en ambos casos",
+                  "D. El alcalde en la provincia"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 30 (Unidad 6, Unión Europea): ¿Qué institución propone las normas de la UE y cuáles las adoptan?",
+            "opciones": [
+                  "A. La Comisión propone y el Parlamento y el Consejo adoptan",
+                  "B. El Consejo Europeo propone y el Tribunal adopta",
+                  "C. El Banco Central propone y la Comisión adopta",
+                  "D. El Parlamento propone y la Comisión adopta"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 31 (Unidad 7, recursos administrativos): El recurso de alzada contra un acto expreso se interpone en:",
+            "opciones": [
+                  "A. 1 mes",
+                  "B. 3 meses",
+                  "C. 10 días",
+                  "D. 15 días"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 32 (Unidad 7, recursos administrativos): El recurso potestativo de reposición se interpone y se resuelve en:",
+            "opciones": [
+                  "A. 10 días para interponer y 10 días para resolver",
+                  "B. 1 mes para interponer y 1 mes para resolver",
+                  "C. 1 mes para interponer y 3 meses para resolver",
+                  "D. 3 meses para interponer y 1 mes para resolver"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 33 (Unidad 7, procedimiento administrativo): Si una solicitud está defectuosa, el plazo de subsanación es:",
+            "opciones": [
+                  "A. 5 días",
+                  "B. 10 días",
+                  "C. 15 días",
+                  "D. 1 mes"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 34 (Unidad 7, procedimiento administrativo): Toda notificación de un acto administrativo debe cursarse en el plazo de:",
+            "opciones": [
+                  "A. 10 días desde que se dictó",
+                  "B. 15 días desde que se dictó",
+                  "C. 20 días desde que se dictó",
+                  "D. 5 días desde que se dictó"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 35 (Unidad 8, documentos administrativos): El documento en el que el interesado declara bajo su responsabilidad que cumple los requisitos exigidos es:",
+            "opciones": [
+                  "A. La solicitud",
+                  "B. El certificado",
+                  "C. La comunicación previa",
+                  "D. La declaración responsable"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 36 (Unidad 8, firma electrónica): La firma electrónica que equivale a la manuscrita es la:",
+            "opciones": [
+                  "A. De sello de tiempo",
+                  "B. Simple",
+                  "C. Avanzada",
+                  "D. Cualificada"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 37 (Unidad 9, protección de datos): Una brecha de seguridad de datos personales debe notificarse a la AEPD en:",
+            "opciones": [
+                  "A. 24 horas",
+                  "B. 72 horas",
+                  "C. 10 días",
+                  "D. 1 mes"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 38 (Unidad 9, protección de datos): El plazo para responder al ejercicio de derechos de protección de datos es:",
+            "opciones": [
+                  "A. 10 días",
+                  "B. 1 mes, prorrogable",
+                  "C. 3 meses",
+                  "D. 72 horas"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 39 (Unidad 9, protección de datos): La sanción máxima del RGPD es:",
+            "opciones": [
+                  "A. 1 millón de euros",
+                  "B. 20 millones de euros o el 4 %, la menor",
+                  "C. 10 millones de euros o el 2 % de la facturación mundial",
+                  "D. 20 millones de euros o el 4 % de la facturación mundial, la mayor"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 40 (Unidad 9, protección de datos): El tratamiento de datos de un menor puede basarse en su propio consentimiento desde los:",
+            "opciones": [
+                  "A. 18 años",
+                  "B. 12 años",
+                  "C. 14 años",
+                  "D. 16 años"
+            ],
+            "correcta": 2
+      }
+];
+
+    function renderizarPreguntas() {
+      const contenedor = document.getElementById("contenedor-preguntas");
+      contenedor.innerHTML = "";
+      preguntas.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = "pregunta";
+        div.dataset.index = idx;
+        let html = `<div class="enunciado">${p.texto}</div>`;
+        p.opciones.forEach((op, opIdx) => {
+          const idRadio = `p${idx}_op${opIdx}`;
+          html += `
+            <label class="opcion" id="lbl_${idx}_${opIdx}" for="${idRadio}">
+              <input type="radio" id="${idRadio}" name="pregunta_${idx}" value="${opIdx}" onchange="corregirPregunta(${idx})" />
+              <span>${op}</span>
+            </label>
+          `;
+        });
+        div.innerHTML = html;
+        contenedor.appendChild(div);
+      });
+    }
+    function corregirPregunta(idx) {
+      const p = preguntas[idx];
+      p.opciones.forEach((_, opIdx) => {
+        const lbl = document.getElementById(`lbl_${idx}_${opIdx}`);
+        if (lbl) lbl.classList.remove("correcta", "incorrecta");
+      });
+      const marcada = document.querySelector(`input[name="pregunta_${idx}"]:checked`);
+      if (marcada) {
+        const elegida = parseInt(marcada.value, 10);
+        const lblCorrecta = document.getElementById(`lbl_${idx}_${p.correcta}`);
+        if (lblCorrecta) lblCorrecta.classList.add("correcta");
+        if (elegida !== p.correcta) {
+          const lblElegida = document.getElementById(`lbl_${idx}_${elegida}`);
+          if (lblElegida) lblElegida.classList.add("incorrecta");
+        }
+      }
+      actualizarVistaPrevia();
+    }
+    function obtenerConteos() {
+      let respondidas = 0; let aciertos = 0; let fallos = 0;
+      preguntas.forEach((p, idx) => {
+        const marcada = document.querySelector(`input[name="pregunta_${idx}"]:checked`);
+        if (!marcada) return;
+        respondidas++;
+        const elegida = parseInt(marcada.value, 10);
+        if (elegida === p.correcta) { aciertos++; } else { fallos++; }
+      });
+      return { respondidas, aciertos, fallos };
+    }
+    function calcularPuntos({ aciertos, fallos }) {
+      const modo = document.getElementById("escala").value;
+      if (modo === "universae") { return Math.max(0, aciertos * 0.25 - fallos * 0.08); }
+      if (modo === "escala40_033") { return Math.max(0, aciertos * 1 - fallos * 0.33); }
+      return Math.max(0, aciertos * 1);
+    }
+    function actualizarVistaPrevia() {
+      const conteos = obtenerConteos();
+      const puntos = calcularPuntos(conteos).toFixed(2);
+      const modo = document.getElementById("escala").value;
+      const sufijo = modo === "universae" ? " / 10" : "";
+      document.getElementById("resumen").innerHTML =
+        `Respondidas: <strong>${conteos.respondidas}</strong> | ` +
+        `Aciertos: <strong>${conteos.aciertos}</strong> | ` +
+        `Fallos: <strong>${conteos.fallos}</strong> | ` +
+        `Puntos: <strong>${puntos}${sufijo}</strong>`;
+      document.getElementById("nota-fija").textContent = `Puntos: ${puntos}${sufijo}`;
+    }
+    function calcularNota() {
+      preguntas.forEach((_, idx) => corregirPregunta(idx));
+      document.getElementById("resumen").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function repetirTest() {
+      document.querySelectorAll('input[type="radio"]').forEach((r) => { r.checked = false; });
+      document.querySelectorAll(".opcion").forEach((el) => { el.classList.remove("correcta", "incorrecta"); });
+      actualizarVistaPrevia();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    renderizarPreguntas();
+    actualizarVistaPrevia();
+  </script>
+</body>
+</html>

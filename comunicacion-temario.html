@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comunicación y atención al cliente — Temario completo - Test</title>
+  <style>
+    :root {
+      --bg: #0f1115; --card: #171a21; --card-hover: #1e222b; --border: #2a2f3a;
+      --text: #eef1f6; --muted: #9aa3b2; --accent: #3b82f6;
+      --ok-bg: rgba(34, 197, 94, 0.14); --ok-border: #22c55e;
+      --bad-bg: rgba(239, 68, 68, 0.14); --bad-border: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 14px 12px 96px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--text); }
+    .container { max-width: 780px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; line-height: 1.25; margin: 4px 0 14px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .row { display: flex; flex-direction: column; gap: 10px; }
+    label.select-label { font-size: 0.95rem; color: var(--muted); }
+    select { width: 100%; min-height: 44px; padding: 10px 12px; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+    .stats { font-size: 0.95rem; color: var(--muted); margin-top: 10px; }
+    .stats strong { color: var(--text); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    button { min-height: 46px; padding: 10px 14px; font-size: 15px; font-weight: 600; border-radius: 10px; border: 1px solid var(--border); background: var(--card-hover); color: var(--text); cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pregunta { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .enunciado { font-weight: 600; margin-bottom: 12px; font-size: 1rem; }
+    .opcion { display: flex; align-items: flex-start; gap: 10px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; min-height: 46px; }
+    .opcion:last-child { margin-bottom: 0; }
+    .opcion input[type="radio"] { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 18px; }
+    .opcion.correcta { background: var(--ok-bg); border-color: var(--ok-border); }
+    .opcion.incorrecta { background: var(--bad-bg); border-color: var(--bad-border); }
+    .barra-inferior { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(23, 26, 33, 0.96); backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 20; }
+    .barra-inferior .nota-rapida { font-size: 0.95rem; font-weight: 600; }
+    .barra-inferior button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+    a.tarjeta { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; color: var(--text); text-decoration: none; font-weight: 600; }
+    a.tarjeta:hover { background: var(--card-hover); }
+    a.tarjeta small { display: block; color: var(--muted); font-weight: 400; margin-top: 4px; }
+    .volver { display: inline-block; color: var(--accent); text-decoration: none; margin-bottom: 12px; font-size: 0.95rem; }
+    @media (min-width: 640px) {
+      body { padding: 20px 18px 40px; }
+      .row { flex-direction: row; align-items: center; }
+      select { width: auto; min-width: 320px; }
+      .actions { display: flex; justify-content: flex-start; }
+      .barra-inferior { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="volver" href="index.html">&larr; Volver a las asignaturas</a>
+    <h1>Comunicación y atención al cliente — Temario completo</h1>
+    <div class="panel">
+      <div class="row">
+        <label class="select-label" for="escala">Puntuación:</label>
+        <select id="escala" onchange="actualizarVistaPrevia()">
+          <option value="universae">+0,25 acierto / -0,08 fallo (sobre 10)</option>
+          <option value="escala40_033">+1,00 acierto / -0,33 fallo (sobre 40)</option>
+          <option value="escala40_0">+1,00 acierto / 0 fallo (sobre 40)</option>
+        </select>
+      </div>
+      <div class="stats" id="resumen">
+        Respondidas: <strong>0</strong> | Aciertos: <strong>0</strong> | Fallos: <strong>0</strong> | Puntos: <strong>0.00 / 10</strong>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" onclick="calcularNota()">Calcular nota final</button>
+        <button type="button" onclick="repetirTest()">Repetir test</button>
+      </div>
+    </div>
+    <div id="contenedor-preguntas"></div>
+  </div>
+  <div class="barra-inferior">
+    <span class="nota-rapida" id="nota-fija">Puntos: 0.00 / 10</span>
+    <button type="button" class="primary" onclick="calcularNota()">Calcular nota</button>
+  </div>
+  <script>
+    const preguntas = [
+      {
+            "texto": "Pregunta 1 (Unidad 1, comunicación institucional): La identidad corporativa se diferencia de la imagen corporativa en que:",
+            "opciones": [
+                  "A. La identidad es la percepción del público y la imagen lo que la empresa es",
+                  "B. La identidad es lo que la empresa es y proyecta, y la imagen la percepción del público",
+                  "C. Son sinónimos",
+                  "D. La imagen solo depende del logotipo"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 2 (Unidad 1, planificación): La planificación estratégica se caracteriza por ser:",
+            "opciones": [
+                  "A. A largo plazo y propia de la alta dirección",
+                  "B. A medio plazo y de mandos intermedios",
+                  "C. Solo económica",
+                  "D. A corto plazo y de tareas concretas"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 3 (Unidad 1, análisis del entorno): En el análisis DAFO, los elementos internos son:",
+            "opciones": [
+                  "A. Fortalezas y oportunidades",
+                  "B. Debilidades y amenazas",
+                  "C. Amenazas y oportunidades",
+                  "D. Debilidades y fortalezas"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 4 (Unidad 1, estructuras organizativas): La estructura matricial se caracteriza por:",
+            "opciones": [
+                  "A. Organizarse solo por territorios",
+                  "B. Un solo jefe por empleado",
+                  "C. Doble mando, funcional y por proyecto",
+                  "D. No tener jefes"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 5 (Unidad 2, proceso de comunicación): El orden correcto del proceso de comunicación es:",
+            "opciones": [
+                  "A. Codificación, ideación, transmisión, decodificación",
+                  "B. Ideación, codificación, transmisión, recepción, decodificación, interpretación y retroalimentación",
+                  "C. Transmisión, ideación, recepción, codificación",
+                  "D. Recepción, transmisión, ideación, retroalimentación"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 6 (Unidad 2, flujos de comunicación): La comunicación que va de los subordinados a los superiores es:",
+            "opciones": [
+                  "A. Horizontal",
+                  "B. Ascendente",
+                  "C. Diagonal",
+                  "D. Descendente"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 7 (Unidad 2, barreras de comunicación): No conocer el idioma del interlocutor es una barrera:",
+            "opciones": [
+                  "A. Fisiológica",
+                  "B. Tecnológica",
+                  "C. Física",
+                  "D. Semántica"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 8 (Unidad 2, sistemas de información): Un sistema CRM sirve principalmente para:",
+            "opciones": [
+                  "A. Registrar transacciones",
+                  "B. Gestionar procesos internos de producción",
+                  "C. Gestionar la relación con el cliente",
+                  "D. Apoyar decisiones de ejecutivos"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 9 (Unidad 3, comunicación oral): Al atender el teléfono en la empresa se recomienda:",
+            "opciones": [
+                  "A. Contestar antes del tercer tono y dejar que el cliente cuelgue primero",
+                  "B. Dejar sonar al menos cinco veces",
+                  "C. Colgar siempre primero",
+                  "D. No identificarse nunca"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 10 (Unidad 3, comunicación no verbal): La distancia personal en proxémica va de:",
+            "opciones": [
+                  "A. 45 a 120 cm",
+                  "B. 120 a 360 cm",
+                  "C. Más de 360 cm",
+                  "D. Menos de 45 cm"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 11 (Unidad 3, reuniones): Una reunión bien gestionada termina con:",
+            "opciones": [
+                  "A. La lectura del acta anterior",
+                  "B. Turno libre de palabra",
+                  "C. Una tormenta de ideas",
+                  "D. Acuerdos, responsables y plazos"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 12 (Unidad 3, comunicación oral): Dejar a un cliente en espera telefónica sin informarle no debería superar:",
+            "opciones": [
+                  "A. 10 minutos",
+                  "B. 30 segundos",
+                  "C. 2 minutos",
+                  "D. 5 minutos"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 13 (Unidad 4, documentos comerciales): En una instancia, el apartado EXPONE recoge:",
+            "opciones": [
+                  "A. La petición que se hace",
+                  "B. Los hechos y motivos",
+                  "C. La firma",
+                  "D. Los datos del destinatario"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 14 (Unidad 4, documentos comerciales): La abreviatura «p.p.» en un documento significa:",
+            "opciones": [
+                  "A. Por ausencia",
+                  "B. Por poder",
+                  "C. Página siguiente",
+                  "D. Por orden"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 15 (Unidad 4, documentos comerciales): Una circular se diferencia de un memorando en que:",
+            "opciones": [
+                  "A. El memorando va siempre a clientes",
+                  "B. Son el mismo documento",
+                  "C. La circular es interna y breve",
+                  "D. La circular envía el mismo mensaje a muchos destinatarios y el memorando es interno y breve"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 16 (Unidad 4, elaboración de documentos): Las fases de elaboración de un documento son:",
+            "opciones": [
+                  "A. Solo redacción",
+                  "B. Redacción, revisión y planificación",
+                  "C. Planificación, redacción y revisión",
+                  "D. Revisión, planificación y redacción"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 17 (Unidad 5, comunicación online): En un correo electrónico, el campo CCO sirve para:",
+            "opciones": [
+                  "A. Enviar copia visible a todos",
+                  "B. Enviar copia oculta, sin que los demás vean esas direcciones",
+                  "C. Adjuntar archivos",
+                  "D. Marcar el mensaje como urgente"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 18 (Unidad 5, comercio electrónico): Si no se indica otro plazo, la entrega en comercio electrónico debe hacerse en máximo:",
+            "opciones": [
+                  "A. 14 días",
+                  "B. 30 días",
+                  "C. 60 días",
+                  "D. 7 días"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 19 (Unidad 5, comercio electrónico): El plazo de desistimiento en una compra online es:",
+            "opciones": [
+                  "A. 30 días naturales",
+                  "B. No existe desistimiento",
+                  "C. 7 días naturales",
+                  "D. 14 días naturales"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 20 (Unidad 5, comunicación online): Un buen asunto de correo electrónico debe ser:",
+            "opciones": [
+                  "A. En mayúsculas para destacar",
+                  "B. Genérico, para que sirva siempre",
+                  "C. Claro y referido a un solo tema por mensaje",
+                  "D. Muy largo y detallado"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 21 (Unidad 6, correspondencia): La correspondencia de entrada es la que:",
+            "opciones": [
+                  "A. Envía la empresa",
+                  "B. Recibe la empresa",
+                  "C. Guarda la empresa en el archivo",
+                  "D. Llega primero por la mañana"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 22 (Unidad 6, envíos postales): Una carta ordinaria puede pesar como máximo:",
+            "opciones": [
+                  "A. 1 kilo",
+                  "B. 2 kilos",
+                  "C. 5 kilos",
+                  "D. 500 gramos"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 23 (Unidad 6, envíos postales): El burofax se diferencia de la carta certificada en que:",
+            "opciones": [
+                  "A. El burofax es gratuito",
+                  "B. La certificada no necesita firma",
+                  "C. El burofax prueba el contenido y la entrega, la certificada solo la entrega",
+                  "D. La certificada prueba el contenido y el burofax solo la entrega"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 24 (Unidad 6, conservación de documentos): La documentación mercantil y contable debe conservarse:",
+            "opciones": [
+                  "A. 10 años",
+                  "B. 4 años",
+                  "C. 5 años",
+                  "D. 6 años"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 25 (Unidad 7, atención al cliente): En el triángulo del servicio, el cliente está en el centro rodeado de:",
+            "opciones": [
+                  "A. Estrategia, sistemas y personal",
+                  "B. Precio, producto y publicidad",
+                  "C. Dirección, ventas y almacén",
+                  "D. Calidad, coste y plazo"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 26 (Unidad 7, tipos de cliente): El cliente que decide la compra pero no la usa necesariamente es el:",
+            "opciones": [
+                  "A. Influyente",
+                  "B. Decisor",
+                  "C. Usuario",
+                  "D. Ejecutor"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 27 (Unidad 7, satisfacción del cliente): Un cliente complacido es el que:",
+            "opciones": [
+                  "A. No alcanza sus expectativas",
+                  "B. Solo compra por precio",
+                  "C. Ve igualadas sus expectativas",
+                  "D. Ve superadas sus expectativas"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 28 (Unidad 7, atención al cliente): La fidelización busca principalmente:",
+            "opciones": [
+                  "A. Reducir el servicio posventa",
+                  "B. Vender una sola vez al mayor precio",
+                  "C. Una relación a largo plazo con compras de repetición",
+                  "D. Captar clientes de la competencia"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 29 (Unidad 8, comunicación 3.0): La comunicación 2.0 se diferencia de la 1.0 en que es:",
+            "opciones": [
+                  "A. Unidireccional",
+                  "B. Bidireccional",
+                  "C. Solo por correo postal",
+                  "D. Sin retroalimentación"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 30 (Unidad 8, redes sociales): Las redes sociales verticales se caracterizan por ser:",
+            "opciones": [
+                  "A. Temáticas, centradas en un interés concreto",
+                  "B. Solo profesionales",
+                  "C. Cerradas y privadas siempre",
+                  "D. Genéricas, para todo tipo de usuarios"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 31 (Unidad 8, redes sociales): El community manager se encarga de:",
+            "opciones": [
+                  "A. Defender la marca a cualquier precio",
+                  "B. Publicar solo contenido humorístico",
+                  "C. Responder solo quejas públicas",
+                  "D. Crear y gestionar las redes mejorando el vínculo con el público"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 32 (Unidad 9, marketing): Las 4P del marketing son:",
+            "opciones": [
+                  "A. Producción, precio, promoción y posventa",
+                  "B. Producto, precio, distribución y comunicación",
+                  "C. Producto, personas, proceso y precio",
+                  "D. Publicidad, precio, plaza y personal"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 33 (Unidad 9, publicidad): La publicidad tiene como funciones:",
+            "opciones": [
+                  "A. Informar, persuadir y recordar",
+                  "B. Solo vender de inmediato",
+                  "C. Sustituir al producto",
+                  "D. Evitar la competencia"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 34 (Unidad 9, imagen de empresa): El patrocinio se diferencia del mecenazgo en que:",
+            "opciones": [
+                  "A. El mecenazgo busca presencia de marca",
+                  "B. Son lo mismo",
+                  "C. El patrocinio es gratuito y no controlado",
+                  "D. El patrocinio busca presencia de marca y el mecenazgo imagen social"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 35 (Unidad 9, marketing): Un medio publicitario frente a un soporte es:",
+            "opciones": [
+                  "A. Son sinónimos",
+                  "B. El soporte es siempre digital",
+                  "C. El medio es el vehículo concreto y el soporte el canal general",
+                  "D. El medio es el canal general y el soporte el vehículo concreto"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 36 (Unidad 10, consultas y reclamaciones): Una reclamación se diferencia de una queja en que:",
+            "opciones": [
+                  "A. Son lo mismo",
+                  "B. La reclamación solo expresa descontento",
+                  "C. La reclamación exige una solución o compensación",
+                  "D. La queja pide información"
+            ],
+            "correcta": 2
+      },
+      {
+            "texto": "Pregunta 37 (Unidad 10, arbitraje de consumo): En el arbitraje de consumo, el laudo es:",
+            "opciones": [
+                  "A. Una recomendación sin efecto",
+                  "B. Vinculante para las partes",
+                  "C. Solo válido si lo acepta la empresa después",
+                  "D. Un acuerdo de mediación"
+            ],
+            "correcta": 1
+      },
+      {
+            "texto": "Pregunta 38 (Unidad 10, arbitraje de consumo): Si la empresa no está adherida al sistema arbitral, tiene para aceptar el arbitraje:",
+            "opciones": [
+                  "A. 15 días",
+                  "B. 30 días",
+                  "C. 3 meses",
+                  "D. 10 días"
+            ],
+            "correcta": 0
+      },
+      {
+            "texto": "Pregunta 39 (Unidad 11, servicio posventa): El ciclo de mejora de la calidad es:",
+            "opciones": [
+                  "A. Controlar, hacer, planificar y mejorar",
+                  "B. Mejorar, controlar, hacer y planificar",
+                  "C. Hacer, planificar, controlar y mejorar",
+                  "D. Planificar, hacer, controlar y mejorar"
+            ],
+            "correcta": 3
+      },
+      {
+            "texto": "Pregunta 40 (Unidad 11, servicio posventa): Las características cualitativas del servicio son las que:",
+            "opciones": [
+                  "A. Son las del producto físico",
+                  "B. Se pueden medir con números",
+                  "C. Se refieren al trato y la percepción del cliente",
+                  "D. Solo dependen del precio"
+            ],
+            "correcta": 2
+      }
+];
+
+    function renderizarPreguntas() {
+      const contenedor = document.getElementById("contenedor-preguntas");
+      contenedor.innerHTML = "";
+      preguntas.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = "pregunta";
+        div.dataset.index = idx;
+        let html = `<div class="enunciado">${p.texto}</div>`;
+        p.opciones.forEach((op, opIdx) => {
+          const idRadio = `p${idx}_op${opIdx}`;
+          html += `
+            <label class="opcion" id="lbl_${idx}_${opIdx}" for="${idRadio}">
+              <input type="radio" id="${idRadio}" name="pregunta_${idx}" value="${opIdx}" onchange="corregirPregunta(${idx})" />
+              <span>${op}</span>
+            </label>
+          `;
+        });
+        div.innerHTML = html;
+        contenedor.appendChild(div);
+      });
+    }
+    function corregirPregunta(idx) {
+      const p = preguntas[idx];
+      p.opciones.forEach((_, opIdx) => {
+        const lbl = document.getElementById(`lbl_${idx}_${opIdx}`);
+        if (lbl) lbl.classList.remove("correcta", "incorrecta");
+      });
+      const marcada = document.querySelector(`input[name="pregunta_${idx}"]:checked`);
+      if (marcada) {
+        const elegida = parseInt(marcada.value, 10);
+        const lblCorrecta = document.getElementById(`lbl_${idx}_${p.correcta}`);
+        if (lblCorrecta) lblCorrecta.classList.add("correcta");
+        if (elegida !== p.correcta) {
+          const lblElegida = document.getElementById(`lbl_${idx}_${elegida}`);
+          if (lblElegida) lblElegida.classList.add("incorrecta");
+        }
+      }
+      actualizarVistaPrevia();
+    }
+    function obtenerConteos() {
+      let respondidas = 0; let aciertos = 0; let fallos = 0;
+      preguntas.forEach((p, idx) => {
+        const marcada = document.querySelector(`input[name="pregunta_${idx}"]:checked`);
+        if (!marcada) return;
+        respondidas++;
+        const elegida = parseInt(marcada.value, 10);
+        if (elegida === p.correcta) { aciertos++; } else { fallos++; }
+      });
+      return { respondidas, aciertos, fallos };
+    }
+    function calcularPuntos({ aciertos, fallos }) {
+      const modo = document.getElementById("escala").value;
+      if (modo === "universae") { return Math.max(0, aciertos * 0.25 - fallos * 0.08); }
+      if (modo === "escala40_033") { return Math.max(0, aciertos * 1 - fallos * 0.33); }
+      return Math.max(0, aciertos * 1);
+    }
+    function actualizarVistaPrevia() {
+      const conteos = obtenerConteos();
+      const puntos = calcularPuntos(conteos).toFixed(2);
+      const modo = document.getElementById("escala").value;
+      const sufijo = modo === "universae" ? " / 10" : "";
+      document.getElementById("resumen").innerHTML =
+        `Respondidas: <strong>${conteos.respondidas}</strong> | ` +
+        `Aciertos: <strong>${conteos.aciertos}</strong> | ` +
+        `Fallos: <strong>${conteos.fallos}</strong> | ` +
+        `Puntos: <strong>${puntos}${sufijo}</strong>`;
+      document.getElementById("nota-fija").textContent = `Puntos: ${puntos}${sufijo}`;
+    }
+    function calcularNota() {
+      preguntas.forEach((_, idx) => corregirPregunta(idx));
+      document.getElementById("resumen").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function repetirTest() {
+      document.querySelectorAll('input[type="radio"]').forEach((r) => { r.checked = false; });
+      document.querySelectorAll(".opcion").forEach((el) => { el.classList.remove("correcta", "incorrecta"); });
+      actualizarVistaPrevia();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    renderizarPreguntas();
+    actualizarVistaPrevia();
+  </script>
+</body>
+</html>
