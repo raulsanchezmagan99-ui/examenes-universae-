@@ -24,6 +24,9 @@
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
     button { min-height: 46px; padding: 10px 14px; font-size: 15px; font-weight: 600; border-radius: 10px; border: 1px solid var(--border); background: var(--card-hover); color: var(--text); cursor: pointer; }
     button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.compartir { grid-column: 1 / -1; min-height: 50px; }
+    .aviso-compartir { display: none; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--ok-border); background: var(--ok-bg); border-radius: 10px; font-size: 0.95rem; }
+    .aviso-compartir.visible { display: block; }
     .pregunta { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     .enunciado { font-weight: 600; margin-bottom: 12px; font-size: 1rem; }
     .opcion { display: flex; align-items: flex-start; gap: 10px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; min-height: 46px; }
@@ -66,7 +69,9 @@
       <div class="actions">
         <button type="button" class="primary" onclick="calcularNota()">Calcular nota final</button>
         <button type="button" onclick="repetirTest()">Repetir test</button>
+        <button type="button" class="compartir" onclick="compartirResultado()">Compartir resultado con Muse</button>
       </div>
+      <div class="aviso-compartir" id="aviso-compartir" role="status"></div>
     </div>
     <div id="contenedor-preguntas"></div>
   </div>
@@ -555,6 +560,76 @@
       document.querySelectorAll(".opcion").forEach((el) => { el.classList.remove("correcta", "incorrecta"); });
       actualizarVistaPrevia();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function mostrarAvisoCompartir(mensaje) {
+      const aviso = document.getElementById("aviso-compartir");
+      aviso.textContent = mensaje;
+      aviso.classList.add("visible");
+      aviso.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function textoOpcion(op) {
+      const limpio = op.replace(/^[A-D]\.\s*/, "").trim();
+      return limpio.length > 90 ? limpio.slice(0, 87) + "…" : limpio;
+    }
+    function generarTextoResultado() {
+      const conteos = obtenerConteos();
+      if (conteos.respondidas === 0) return null;
+      const enBlanco = preguntas.length - conteos.respondidas;
+      const nota = Math.max(0, conteos.aciertos * 0.25 - conteos.fallos * 0.08);
+      let nombre = document.querySelector("h1").textContent.trim();
+      if (!nombre.includes("Temario completo")) nombre += " — Prueba semestral";
+      const lineas = [
+        `Resultado del test: ${nombre}`,
+        `Nota: ${nota.toFixed(2).replace(".", ",")}/10 (+0,25 acierto, -0,08 fallo) | Aciertos: ${conteos.aciertos} | Fallos: ${conteos.fallos} | En blanco: ${enBlanco}`
+      ];
+      const falladas = [];
+      const blancas = [];
+      preguntas.forEach((p, idx) => {
+        const marcada = document.querySelector(`input[name="pregunta_${idx}"]:checked`);
+        if (!marcada) { blancas.push(idx + 1); return; }
+        const elegida = parseInt(marcada.value, 10);
+        if (elegida === p.correcta) return;
+        const letras = ["A", "B", "C", "D"];
+        const unidad = p.texto.match(/^Pregunta \d+ \(([^)]+)\):/);
+        const etiqueta = unidad ? `P${idx + 1} (${unidad[1]})` : `P${idx + 1}`;
+        falladas.push(`- ${etiqueta}: marqué ${letras[elegida]} «${textoOpcion(p.opciones[elegida])}» / correcta ${letras[p.correcta]} «${textoOpcion(p.opciones[p.correcta])}»`);
+      });
+      if (falladas.length) { lineas.push("Preguntas falladas:", ...falladas); }
+      else { lineas.push("Sin fallos."); }
+      if (blancas.length) lineas.push(`En blanco: ${blancas.map((n) => "P" + n).join(", ")}`);
+      return lineas.join("\n");
+    }
+    async function copiarResultado(texto) {
+      try {
+        await navigator.clipboard.writeText(texto);
+      } catch (e) {
+        const area = document.createElement("textarea");
+        area.value = texto;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      mostrarAvisoCompartir("Resultado copiado, pégalo en el chat con Muse");
+    }
+    async function compartirResultado() {
+      const texto = generarTextoResultado();
+      if (!texto) {
+        mostrarAvisoCompartir("Responde al menos una pregunta antes de compartir el resultado.");
+        return;
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Resultado del test", text: texto });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      await copiarResultado(texto);
     }
     renderizarPreguntas();
     actualizarVistaPrevia();
